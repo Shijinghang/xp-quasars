@@ -72,6 +72,36 @@ To reproduce the training:
 2.  Process the raw tables into the required LMDB and Numpy formats.
 3.  Ensure the `dataset/` directory is structured as shown in the Project Structure.
 
+#### Data Format Details
+
+**LMDB Storage (`dataset/sample.lmdb`)**:
+The raw feature data is stored in an LMDB database for efficient random access.
+*   **Key**: The *Gaia* `source_id` (string).
+*   **Value**: A serialized (pickled) dictionary containing:
+    ```python
+    {
+        "coeff": np.array,      # 110-dim XP coefficients
+        "flux": np.array,       # 240-dim sampled flux
+        "catalog": {            # Dictionary of catalog features
+            "phot_g_mean_mag": float,
+            "bp_rp": float,
+            ...
+        }
+    }
+    ```
+
+**Dataset Split Directories**:
+The subdirectories `dataset/catnet/`, `dataset/specnet/`, and `dataset/specnet_z/` do **not** contain the actual feature data. Instead, they store Numpy files (`.npz`) that define the train/validation/test splits.
+*   Structure:
+    ```
+    dataset/specnet/
+    ├── train.npz   # Contains 'ids' (source_ids) and 'labels'
+    ├── val.npz     # Contains 'ids' (source_ids) and 'labels'
+    └── test.npz    # Contains 'ids' (source_ids) and 'labels'
+    ```
+*   The `ids` array matches the keys in the LMDB database.
+*   The `labels` array contains the ground truth (classification class or redshift).
+
 ## 💻 Usage
 
 ### Training
